@@ -1,18 +1,14 @@
 services:
   - type: web
-    name: my-first-backend
+    name: hocbe-api
     runtime: docker
     healthCheckPath: /health
     envVars:
+      - key: NODE_ENV
+        value: production
       - key: JWT_SECRET
         generateValue: true
-      - key: CORS_ORIGIN
-        value: https://your-frontend.example.com # đổi thành URL frontend thật
       - key: DATABASE_URL
-        fromDatabase:
-          name: todo-db
-          property: connectionString
-
-databases:
-  - name: todo-db
-    plan: free
+        sync: false # nhập tay trên dashboard Render (chuỗi kết nối Neon)
+      - key: CORS_ORIGIN
+        sync: false # nhập tay sau khi có URL frontend

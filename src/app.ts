@@ -12,6 +12,10 @@ import { errorHandler, notFound } from "./middleware/error";
 
 export const app = express();
 
+// Sau reverse proxy (Render, Railway...) cần tin header X-Forwarded-For
+// để rate limit và log lấy đúng IP của khách thay vì IP của proxy
+if (config.isProd) app.set("trust proxy", 1);
+
 app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === "/health" } }));
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigin }));
