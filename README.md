@@ -1,0 +1,52 @@
+# my-first-backend
+
+REST API todo: Express 5, TypeScript, PostgreSQL (Drizzle ORM), JWT + refresh token.
+Frontend React (Vite) ở `todo-frontend/`.
+
+## Chạy local
+
+```bash
+npm install
+cp .env.example .env        # rồi điền DATABASE_URL thật
+npm run dev                 # backend :8000, tự chạy migration khi khởi động
+
+cd todo-frontend
+npm install
+npm run dev                 # frontend :5173
+```
+
+Database: dùng Neon (chuỗi kết nối trong `.env`) hoặc `docker compose up -d` rồi dùng
+`DATABASE_URL=postgres://todo:todo@localhost:5432/todo`.
+
+## Lệnh
+
+| Lệnh | Việc |
+|---|---|
+| `npm test` | Test API (PGlite, không cần database thật) |
+| `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm run db:generate` | Sinh migration mới sau khi sửa `src/db/schema.ts` |
+| `npm run db:studio` | Xem dữ liệu bằng giao diện web |
+
+## API
+
+| Method | Đường dẫn | Ghi chú |
+|---|---|---|
+| POST | `/api/auth/register`, `/login` | Trả `accessToken` (15 phút) và `refreshToken` (7 ngày) |
+| POST | `/api/auth/refresh`, `/logout` | Refresh xoay vòng, mỗi token dùng 1 lần |
+| GET/POST | `/api/todos` | Lọc: `?completed=&categoryId=&page=&limit=` |
+| GET/PUT/DELETE | `/api/todos/:id` | PUT nhận `title`, `completed`, `categoryId` |
+| GET/POST/DELETE | `/api/categories` | |
+| GET | `/health` | Health check |
+
+Các route `/api/todos` và `/api/categories` cần header `Authorization: Bearer <accessToken>`.
+
+## Deploy (chưa thực hiện)
+
+1. Đẩy code lên GitHub, CI (`.github/workflows/ci.yml`) sẽ chạy `tsc` và test.
+2. Backend: Render hoặc Railway. `render.yaml` là cấu hình mẫu. Đặt `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`.
+3. Frontend: Vercel hoặc Netlify, đặt `VITE_API_URL=https://<backend>/api` (xem `todo-frontend/.env.example`).
+4. `CORS_ORIGIN` của backend phải đúng URL frontend.
+
+## Bài tập SQL
+
+`sql/practice.sql`.

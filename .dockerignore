@@ -1,0 +1,6 @@
+node_modules
+todo-frontend
+.env
+.env.test
+*.db
+.github
