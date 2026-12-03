@@ -1,12 +1,11 @@
+import type { Todo, TodoListParams } from "./types";
 import { useMemo, useState } from "react";
-import { useDebounce } from "./hooks/useDebounce";
+import { useDebounce } from "../../hooks/useDebounce";
 import {
   useCategories,
   useTodoList,
   useTodoMutations,
-  type Todo,
-  type TodoListParams,
-} from "./hooks/useTodos";
+} from "./hooks";
 
 export default function TodoPage() {
   const [page, setPage] = useState(1);

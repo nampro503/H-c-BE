@@ -1,13 +1,4 @@
-export interface Tokens {
-  accessToken: string;
-  refreshToken: string;
-}
-
-export interface Auth {
-  tokens: Tokens;
-  setTokens: (t: Tokens | null) => void;
-  logout: () => void;
-}
+import type { Auth, Tokens } from "../features/auth/types";
 
 // Một lỗi validate của server (zod issue), dùng để gắn lỗi vào đúng ô của form
 export interface FieldIssue {

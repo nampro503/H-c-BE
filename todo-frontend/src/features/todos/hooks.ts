@@ -4,36 +4,9 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { api } from "../api";
-import { useAuth } from "../auth";
-
-export interface Todo {
-  id: number;
-  title: string;
-  completed: boolean;
-  categoryId: number | null;
-  categoryName: string | null;
-}
-
-export interface Category {
-  id: number;
-  name: string;
-}
-
-export interface TodoPage {
-  data: Todo[];
-  page: number;
-  limit: number;
-  total: number;
-}
-
-export interface TodoListParams {
-  search: string;
-  completed: "" | "true" | "false";
-  categoryId: string;
-  page: number;
-  limit: number;
-}
+import { api } from "../../lib/api";
+import type { Category, Todo, TodoListParams, TodoPage } from "./types";
+import { useAuth } from "../auth/context";
 
 export const todoKeys = {
   all: ["todos"] as const,

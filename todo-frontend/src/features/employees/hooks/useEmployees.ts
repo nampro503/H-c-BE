@@ -4,52 +4,9 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { api } from "../api";
-import { useAuth } from "../auth";
-
-export type EmployeeStatus = "active" | "on_leave" | "resigned";
-export type EmployeeSortKey = "code" | "fullName" | "department" | "salary" | "joinedAt" | "status";
-
-export interface Employee {
-  id: number;
-  code: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  department: string;
-  position: string;
-  salary: number;
-  status: EmployeeStatus;
-  joinedAt: string;
-}
-
-export interface EmployeePage {
-  data: Employee[];
-  page: number;
-  limit: number;
-  total: number;
-}
-
-export interface EmployeeStats {
-  total: number;
-  active: number;
-  onLeave: number;
-  resigned: number;
-  avgSalary: number;
-  departments: string[];
-}
-
-export interface EmployeeListParams {
-  search: string;
-  department?: string;
-  status?: EmployeeStatus;
-  sortBy: EmployeeSortKey;
-  sortOrder: "asc" | "desc";
-  page: number;
-  limit: number;
-}
-
-export type NewEmployee = Omit<Employee, "id" | "code">;
+import { api } from "../../../lib/api";
+import type { Employee, EmployeeListParams, EmployeePage, EmployeeStats, NewEmployee } from "../types";
+import { useAuth } from "../../auth/context";
 
 // Quy ước query key: ["employees", loại, tham số]. Invalidate ["employees"] sẽ làm mới tất cả.
 export const employeeKeys = {

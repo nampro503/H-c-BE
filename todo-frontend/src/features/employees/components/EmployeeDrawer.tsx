@@ -1,23 +1,15 @@
 import { Alert, Badge, Button, Descriptions, Drawer, Flex, Skeleton, Tag, Typography } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { ApiError } from "./api";
+import { ApiError } from "../../../lib/api";
+import { STATUS_META } from "../constants";
+import { useEmployee } from "../hooks/useEmployees";
+import type { Employee } from "../types";
+import { departmentColor, formatMoney, tenure } from "../utils";
 import { EmployeeAvatar } from "./EmployeeAvatar";
-import { departmentColor, formatMoney, STATUS_META } from "./employeeUi";
-import { useEmployee, type Employee } from "./hooks/useEmployees";
-
-// "2 năm 3 tháng", "5 tháng", "Dưới 1 tháng"
-function tenure(joinedAt: string): string {
-  const now = dayjs();
-  const start = dayjs(joinedAt);
-  const years = now.diff(start, "year");
-  const months = now.diff(start, "month") % 12;
-  if (years === 0 && months === 0) return "Dưới 1 tháng";
-  return [years > 0 ? `${years} năm` : "", months > 0 ? `${months} tháng` : ""].filter(Boolean).join(" ");
-}
 
 interface Props {
-  id: number | null;
+  id: number;
   preview?: Employee; // dòng đã có trong danh sách, dùng để hiện ngay trong lúc chờ server
   onClose: () => void;
 }
@@ -28,7 +20,7 @@ export default function EmployeeDrawer({ id, preview, onClose }: Props) {
 
   return (
     <Drawer
-      open={id !== null}
+      open
       onClose={onClose}
       size={520}
       title="Chi tiết nhân viên"

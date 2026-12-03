@@ -1,21 +1,11 @@
 import { useState } from "react";
 import { Alert, AutoComplete, Col, DatePicker, Form, Input, InputNumber, Modal, Row, Select } from "antd";
 import { MailOutlined, PhoneOutlined, UserOutlined } from "@ant-design/icons";
-import dayjs, { type Dayjs } from "dayjs";
-import { ApiError } from "./api";
-import { STATUS_META } from "./employeeUi";
-import { useCreateEmployee, type Employee, type EmployeeStatus } from "./hooks/useEmployees";
-
-interface FormValues {
-  fullName: string;
-  email: string;
-  phone: string;
-  department: string;
-  position: string;
-  salary: number;
-  joinedAt: Dayjs;
-  status: EmployeeStatus;
-}
+import dayjs from "dayjs";
+import { ApiError } from "../../../lib/api";
+import { EMPLOYEE_STATUS_KEYS, STATUS_META } from "../constants";
+import { useCreateEmployee } from "../hooks/useEmployees";
+import type { Employee, EmployeeFormValues as FormValues } from "../types";
 
 interface Props {
   open: boolean;
@@ -84,7 +74,7 @@ export default function EmployeeFormModal({ open, departments, onClose, onCreate
       cancelButtonProps={{ disabled: pending }}
       closable={!pending}
       keyboard={!pending}
-      maskClosable={false}
+      mask={{ closable: false }}
       destroyOnHidden
       afterClose={() => {
         form.resetFields();
@@ -216,7 +206,7 @@ export default function EmployeeFormModal({ open, departments, onClose, onCreate
           <Col xs={24} md={12}>
             <Form.Item label="Trạng thái" name="status">
               <Select
-                options={(Object.keys(STATUS_META) as EmployeeStatus[]).map((s) => ({
+                options={EMPLOYEE_STATUS_KEYS.map((s) => ({
                   value: s,
                   label: STATUS_META[s].label,
                 }))}

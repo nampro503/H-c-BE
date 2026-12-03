@@ -7,7 +7,8 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
-import { publicApi, type Tokens } from "./api";
+import { publicApi } from "../../lib/api";
+import type { Tokens } from "./types";
 
 type Mode = "login" | "register";
 
@@ -112,7 +113,7 @@ export default function LoginPage({ onTokens }: { onTokens: (t: Tokens) => void 
           </div>
         )}
 
-        <Spin spinning={loading} tip="Đang xử lý..." size="large" wrapperClassName="login-spin">
+        <Spin spinning={loading} description="Đang xử lý..." size="large" classNames={{ root: "login-spin" }}>
           <Card
             variant="borderless"
             style={{

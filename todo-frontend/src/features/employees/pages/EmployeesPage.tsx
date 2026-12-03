@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import {
   App as AntdApp,
   Alert,
@@ -29,41 +30,34 @@ import {
   UserDeleteOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
-import EmployeeDrawer from "./EmployeeDrawer";
-import EmployeeFormModal from "./EmployeeFormModal";
-import { EmployeeAvatar } from "./EmployeeAvatar";
-import { departmentColor, formatMoney, formatNumber, STATUS_META } from "./employeeUi";
-import { useDebounce } from "./hooks/useDebounce";
-import {
-  useEmployeeList,
-  useEmployeeStats,
-  usePrefetchEmployee,
-  type Employee,
-  type EmployeeListParams,
-  type EmployeeSortKey,
-  type EmployeeStatus,
-} from "./hooks/useEmployees";
+import { useDebounce } from "../../../hooks/useDebounce";
+import EmployeeFormModal from "../components/EmployeeFormModal";
+import { EmployeeAvatar } from "../components/EmployeeAvatar";
+import { DEFAULT_EMPLOYEE_PARAMS, EMPLOYEE_STATUS_KEYS, EMPLOYEES_PATH, PAGE_SIZE_OPTIONS, STATUS_META } from "../constants";
+import { useEmployeeFilters } from "../hooks/useEmployeeFilters";
+import { useEmployeeList, useEmployeeStats, usePrefetchEmployee } from "../hooks/useEmployees";
+import type { Employee, EmployeeSortKey, EmployeesOutletContext, EmployeeStatus } from "../types";
+import { departmentColor, formatMoney, formatNumber } from "../utils";
 
 export default function EmployeesPage() {
   const { message } = AntdApp.useApp();
 
-  const [searchInput, setSearchInput] = useState("");
-  const search = useDebounce(searchInput.trim(), 300);
-  const [department, setDepartment] = useState<string>();
-  const [status, setStatus] = useState<EmployeeStatus>();
-  const [sortBy, setSortBy] = useState<EmployeeSortKey>("code");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const navigate = useNavigate();
+  const { search: urlSearch } = useLocation();
+  const { filters: params, update, replaceAll } = useEmployeeFilters();
+  const { search, department, status, sortBy, sortOrder, page, limit } = params;
+
+  // Ô tìm kiếm giữ giá trị gõ dở; sau 300ms mới ghi lên URL (và từ đó mới gọi API)
+  const [searchInput, setSearchInput] = useState(search);
+  const debounced = useDebounce(searchInput.trim(), 300);
+  useEffect(() => {
+    if (debounced !== search) update({ search: debounced });
+    // chỉ chạy khi giá trị debounce đổi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced]);
 
   const [formOpen, setFormOpen] = useState(false);
-  const [selected, setSelected] = useState<Employee | null>(null);
-
-  // Query key phụ thuộc vào đối tượng này, nên đổi bất kỳ bộ lọc nào là tự gọi lại API
-  const params = useMemo<EmployeeListParams>(
-    () => ({ search, department, status, sortBy, sortOrder, page, limit }),
-    [search, department, status, sortBy, sortOrder, page, limit],
-  );
+  const openDetail = (e: Employee) => navigate(`${EMPLOYEES_PATH}/${e.id}${urlSearch}`);
 
   const list = useEmployeeList(params);
   const stats = useEmployeeStats();
@@ -149,7 +143,7 @@ export default function EmployeesPage() {
       fixed: "right",
       width: 90,
       render: (_, e) => (
-        <Button type="link" icon={<EyeOutlined />} onClick={() => setSelected(e)}>
+        <Button type="link" icon={<EyeOutlined />} onClick={() => openDetail(e)}>
           Xem
         </Button>
       ),
@@ -158,32 +152,29 @@ export default function EmployeesPage() {
 
   const onTableChange: TableProps<Employee>["onChange"] = (pagination, _filters, sorter) => {
     const s = Array.isArray(sorter) ? sorter[0] : sorter;
-    if (s?.order && s.columnKey) {
-      setSortBy(s.columnKey as EmployeeSortKey);
-      setSortOrder(s.order === "ascend" ? "asc" : "desc");
-    } else {
-      // Bấm lần thứ ba để bỏ sắp xếp: quay về mặc định
-      setSortBy("code");
-      setSortOrder("asc");
-    }
-    const sizeChanged = pagination.pageSize !== limit;
-    setLimit(pagination.pageSize ?? 10);
-    setPage(sizeChanged ? 1 : (pagination.current ?? 1));
+    const sortPatch =
+      s?.order && s.columnKey
+        ? {
+            sortBy: s.columnKey as EmployeeSortKey,
+            sortOrder: s.order === "ascend" ? ("asc" as const) : ("desc" as const),
+          }
+        : // Bấm lần thứ ba để bỏ sắp xếp: quay về mặc định
+          { sortBy: DEFAULT_EMPLOYEE_PARAMS.sortBy, sortOrder: DEFAULT_EMPLOYEE_PARAMS.sortOrder };
+    const pageSize = pagination.pageSize ?? DEFAULT_EMPLOYEE_PARAMS.limit;
+    const sizeChanged = pageSize !== limit;
+    update({ ...sortPatch, limit: pageSize, page: sizeChanged ? 1 : (pagination.current ?? 1) });
   };
 
   const hasFilter = Boolean(searchInput || department || status);
   const resetFilters = () => {
     setSearchInput("");
-    setDepartment(undefined);
-    setStatus(undefined);
-    setPage(1);
+    update({ search: "", department: undefined, status: undefined });
   };
 
   function onCreated(e: Employee) {
     // Xóa bộ lọc và sắp xếp theo mã giảm dần để thấy ngay nhân viên vừa thêm ở đầu danh sách
-    resetFilters();
-    setSortBy("code");
-    setSortOrder("desc");
+    setSearchInput("");
+    replaceAll({ ...DEFAULT_EMPLOYEE_PARAMS, sortOrder: "desc" });
     message.success(`Đã thêm nhân viên ${e.fullName} (${e.code})`);
   }
 
@@ -231,7 +222,6 @@ export default function EmployeesPage() {
               value={searchInput}
               onChange={(e) => {
                 setSearchInput(e.target.value);
-                setPage(1);
               }}
               style={{ width: 320 }}
             />
@@ -240,8 +230,7 @@ export default function EmployeesPage() {
               placeholder="Phòng ban"
               value={department}
               onChange={(v) => {
-                setDepartment(v);
-                setPage(1);
+                update({ department: v });
               }}
               options={(s?.departments ?? []).map((d) => ({ value: d, label: d }))}
               style={{ width: 160 }}
@@ -251,10 +240,9 @@ export default function EmployeesPage() {
               placeholder="Trạng thái"
               value={status}
               onChange={(v) => {
-                setStatus(v);
-                setPage(1);
+                update({ status: v as EmployeeStatus | undefined });
               }}
-              options={(Object.keys(STATUS_META) as EmployeeStatus[]).map((k) => ({
+              options={EMPLOYEE_STATUS_KEYS.map((k) => ({
                 value: k,
                 label: STATUS_META[k].label,
               }))}
@@ -292,7 +280,7 @@ export default function EmployeesPage() {
           onChange={onTableChange}
           scroll={{ x: 1300 }}
           onRow={(e) => ({
-            onClick: () => setSelected(e),
+            onClick: () => openDetail(e),
             // Rê chuột vào dòng là tải trước chi tiết, bấm vào sẽ hiện gần như tức thì
             onMouseEnter: () => prefetch(e.id),
             style: { cursor: "pointer" },
@@ -302,7 +290,7 @@ export default function EmployeesPage() {
             pageSize: limit,
             total: list.data?.total ?? 0,
             showSizeChanger: true,
-            pageSizeOptions: [5, 10, 20, 50],
+            pageSizeOptions: PAGE_SIZE_OPTIONS,
             showTotal: (total, [from, to]) => `${from}–${to} / ${total} nhân viên`,
           }}
           locale={{ emptyText: "Không có nhân viên nào khớp bộ lọc" }}
@@ -315,7 +303,8 @@ export default function EmployeesPage() {
         onClose={() => setFormOpen(false)}
         onCreated={onCreated}
       />
-      <EmployeeDrawer id={selected?.id ?? null} preview={selected ?? undefined} onClose={() => setSelected(null)} />
+      {/* Route con /employees/:id hiển thị ngăn chi tiết ở đây */}
+      <Outlet context={{ rows: list.data?.data ?? [] } satisfies EmployeesOutletContext} />
     </div>
   );
 }

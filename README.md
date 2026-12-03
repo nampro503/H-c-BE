@@ -45,6 +45,24 @@ Database: dùng Neon (chuỗi kết nối trong `.env`) hoặc `docker compose u
 
 Các route `/api/todos`, `/api/categories` và `/api/employees` cần header `Authorization: Bearer <accessToken>`.
 
+## Cấu trúc frontend (`todo-frontend/src`)
+
+```
+features/
+  auth/        AuthProvider, context, LoginPage, types
+  employees/   mọi thứ của nhân viên: components/ hooks/ pages/ types.ts constants.ts utils.ts
+  todos/       TodoPage, hooks, types
+routes/        AppRoutes, ProtectedRoute, LoginRoute
+layouts/       MainLayout (menu + đăng xuất)
+pages/         NotFoundPage
+lib/           api.ts (fetch + refresh token), queryClient.ts
+hooks/         hook dùng chung (useDebounce, useDarkMode)
+```
+
+Route: `/login`, `/employees` (bộ lọc nằm trên URL: `?q=&department=&status=&sortBy=&sortOrder=&page=&limit=`),
+`/employees/:id` (ngăn chi tiết), `/todos`, còn lại là 404. Khi deploy cần rewrite mọi đường dẫn về
+`index.html` (đã có `public/_redirects` cho Netlify và `vercel.json` cho Vercel).
+
 ## Deploy (chưa thực hiện)
 
 1. Đẩy code lên GitHub, CI (`.github/workflows/ci.yml`) sẽ chạy `tsc` và test.
