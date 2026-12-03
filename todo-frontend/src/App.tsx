@@ -2,6 +2,7 @@ import { Button, ConfigProvider, Flex, Segmented, Space, Typography, theme } fro
 import viVN from "antd/locale/vi_VN";
 import { CheckSquareOutlined, LogoutOutlined, TeamOutlined } from "@ant-design/icons";
 import EmployeesPage from "./EmployeesPage";
+import LoginPage from "./LoginPage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface Todo {
@@ -26,7 +27,6 @@ interface Page {
 
 import {
   api,
-  publicApi,
   request,
   loadTokens,
   saveTokens,
@@ -35,48 +35,6 @@ import {
 } from "./api";
 
 const LIMIT = 5;
-
-function AuthForm({ onTokens }: { onTokens: (t: Tokens) => void }) {
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-
-  async function submit(e: React.SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    try {
-      onTokens(await publicApi<Tokens>(`/auth/${mode}`, { email, password }));
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }
-
-  return (
-    <form onSubmit={submit}>
-      <h1>{mode === "login" ? "Đăng nhập" : "Đăng ký"}</h1>
-      <input
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="Mật khẩu (>= 6 ký tự)"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <button type="submit">{mode === "login" ? "Đăng nhập" : "Đăng ký"}</button>
-      <button
-        type="button"
-        onClick={() => setMode(mode === "login" ? "register" : "login")}
-      >
-        {mode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}
-      </button>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-    </form>
-  );
-}
 
 function TodoList({ auth }: { auth: Auth }) {
   const [list, setList] = useState<Page>({
@@ -418,7 +376,7 @@ export default function App() {
       locale={viVN}
       theme={{
         algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        token: { colorPrimary: "#6d4aff", borderRadius: 8 },
+        token: { colorPrimary: "#6d4aff", colorLink: "#6d4aff", borderRadius: 8 },
       }}
     >
       {auth ? (
@@ -444,7 +402,7 @@ export default function App() {
           {view === "employees" ? <EmployeesPage auth={auth} /> : <TodoList auth={auth} />}
         </div>
       ) : (
-        <AuthForm onTokens={setTokens} />
+        <LoginPage onTokens={setTokens} />
       )}
     </ConfigProvider>
   );

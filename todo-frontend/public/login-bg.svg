@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e1b4b"/>
+      <stop offset="0.5" stop-color="#4338ca"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.2" cy="0.25" r="0.5">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.85" cy="0.8" r="0.5">
+      <stop offset="0" stop-color="#f472b6" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#f472b6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#ffffff" fill-opacity="0.18"/>
+    </pattern>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#glow1)"/>
+  <rect width="1600" height="1000" fill="url(#glow2)"/>
+  <rect width="1600" height="1000" fill="url(#dots)"/>
+
+  <!-- Vòng tròn và hình khối mờ tạo chiều sâu -->
+  <circle cx="1350" cy="170" r="260" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  <circle cx="1350" cy="170" r="180" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="2"/>
+  <circle cx="220" cy="860" r="300" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="2"/>
+  <circle cx="220" cy="860" r="200" fill="url(#card)"/>
+
+  <g transform="translate(-150 -150) rotate(-14 420 330)">
+    <rect x="240" y="200" width="360" height="220" rx="28" fill="url(#card)" stroke="#ffffff" stroke-opacity="0.22"/>
+    <rect x="270" y="236" width="140" height="14" rx="7" fill="#ffffff" fill-opacity="0.45"/>
+    <rect x="270" y="270" width="290" height="10" rx="5" fill="#ffffff" fill-opacity="0.25"/>
+    <rect x="270" y="296" width="250" height="10" rx="5" fill="#ffffff" fill-opacity="0.25"/>
+    <rect x="270" y="360" width="90" height="32" rx="16" fill="#ffffff" fill-opacity="0.35"/>
+  </g>
+
+  <g transform="rotate(10 1230 700)">
+    <rect x="1050" y="590" width="380" height="230" rx="28" fill="url(#card)" stroke="#ffffff" stroke-opacity="0.22"/>
+    <circle cx="1105" cy="650" r="24" fill="#ffffff" fill-opacity="0.4"/>
+    <rect x="1145" y="636" width="150" height="12" rx="6" fill="#ffffff" fill-opacity="0.45"/>
+    <rect x="1145" y="660" width="100" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.25"/>
+    <rect x="1080" y="710" width="320" height="10" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+    <rect x="1080" y="736" width="280" height="10" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+    <rect x="1080" y="762" width="200" height="10" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+  </g>
+
+  <path d="M0 760 C 300 700, 520 860, 820 800 S 1380 700, 1600 780 L1600 1000 L0 1000 Z" fill="#ffffff" fill-opacity="0.05"/>
+  <path d="M0 840 C 360 780, 640 930, 960 870 S 1420 800, 1600 860 L1600 1000 L0 1000 Z" fill="#ffffff" fill-opacity="0.06"/>
+</svg>

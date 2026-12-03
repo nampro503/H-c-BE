@@ -109,3 +109,9 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Trang đăng nhập: wrapper của Spin phải chiếm đủ bề rộng, tối đa 420px */
+.login-spin {
+  width: 100%;
+  max-width: 420px;
+}
