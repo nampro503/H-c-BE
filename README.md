@@ -38,6 +38,8 @@ Database: dùng Neon (chuỗi kết nối trong `.env`) hoặc `docker compose u
 | GET/PUT/DELETE | `/api/todos/:id` | PUT nhận `title`, `completed`, `categoryId` |
 | GET/POST/DELETE | `/api/categories` | |
 | GET | `/api/employees` | `?search=&department=&status=&sortBy=&sortOrder=&page=&limit=` (sortBy: code, fullName, department, salary, joinedAt, status) |
+| POST | `/api/employees` | Thêm nhân viên (mã NVxxx tự sinh, email không trùng, sđt dạng 0xxxxxxxxx) |
+| GET | `/api/employees/:id` | Chi tiết một nhân viên |
 | GET | `/api/employees/stats` | Tổng, theo trạng thái, lương trung bình, danh sách phòng ban |
 | GET | `/health` | Health check |
 

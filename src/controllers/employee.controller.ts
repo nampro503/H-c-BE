@@ -8,3 +8,11 @@ export const getAll = async (req: Request, res: Response) => {
 export const getStats = async (req: Request, res: Response) => {
   res.json(await service.stats());
 };
+
+export const getOne = async (req: Request, res: Response) => {
+  res.json(await service.getById(res.locals.params.id));
+};
+
+export const create = async (req: Request, res: Response) => {
+  res.status(201).json(await service.create(res.locals.body));
+};

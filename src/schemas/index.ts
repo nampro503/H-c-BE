@@ -35,6 +35,22 @@ export const employeeListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày phải có dạng YYYY-MM-DD")
+  .refine((v) => new Date(v).toISOString().slice(0, 10) === v, "Ngày không hợp lệ");
+
+export const createEmployeeSchema = z.object({
+  fullName: z.string().trim().min(2, "Họ tên tối thiểu 2 ký tự").max(100),
+  email: z.string().trim().toLowerCase().pipe(z.email("Email không đúng định dạng")),
+  phone: z.string().trim().regex(/^(0|\+84)\d{9}$/, "Số điện thoại không hợp lệ"),
+  department: z.string().trim().min(1, "Vui lòng nhập phòng ban").max(50),
+  position: z.string().trim().min(1, "Vui lòng nhập chức vụ").max(100),
+  salary: z.number().int().min(0).max(1_000_000_000),
+  status: z.enum(EMPLOYEE_STATUSES).default("active"),
+  joinedAt: isoDate,
+});
+
 export const createCategorySchema = z.object({ name: z.string().trim().min(1).max(50) });
 
 export const authSchema = z.object({

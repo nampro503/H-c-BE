@@ -99,3 +99,105 @@ describe("GET /api/employees/stats", () => {
     assert.equal(res.body.avgSalary, Math.round(avg));
   });
 });
+
+const valid = {
+  fullName: "Nguyễn Test Mới",
+  email: "Moi.Test@CongTy.vn", // có chữ hoa, server phải chuẩn hóa về chữ thường
+  phone: "0912345678",
+  department: "Kỹ thuật",
+  position: "Lập trình viên",
+  salary: 25_000_000,
+  joinedAt: "2026-01-15",
+};
+const post = (body: unknown) => request(app).post("/api/employees").set(auth()).send(body as object);
+
+describe("POST /api/employees", () => {
+  it("cần đăng nhập", async () => {
+    const res = await request(app).post("/api/employees").send(valid);
+    assert.equal(res.status, 401);
+  });
+
+  it("tạo thành công, tự sinh mã NV031, chuẩn hóa email, trạng thái mặc định", async () => {
+    const res = await post(valid);
+    assert.equal(res.status, 201);
+    assert.equal(res.body.code, "NV031");
+    assert.equal(res.body.email, "moi.test@congty.vn");
+    assert.equal(res.body.status, "active");
+    assert.equal(res.body.salary, 25_000_000);
+    assert.equal(res.body.joinedAt, "2026-01-15");
+  });
+
+  it("mã tiếp theo tăng dần", async () => {
+    const res = await post({ ...valid, email: "khac@congty.vn" });
+    assert.equal(res.body.code, "NV032");
+  });
+
+  it("nhân viên mới xuất hiện trong danh sách và thống kê", async () => {
+    const list = await get("?search=NV031");
+    assert.equal(list.body.total, 1);
+    const stats = await request(app).get("/api/employees/stats").set(auth());
+    assert.equal(stats.body.total, 32);
+  });
+
+  it("email trùng (không phân biệt hoa thường) trả 409", async () => {
+    const res = await post({ ...valid, email: "MOI.TEST@congty.vn" });
+    assert.equal(res.status, 409);
+    assert.match(res.body.message, /Email/);
+  });
+
+  it("dữ liệu sai trả 400 kèm danh sách lỗi theo từng trường", async () => {
+    const res = await post({
+      fullName: "A",
+      email: "khong-hop-le",
+      phone: "123",
+      department: "",
+      position: "",
+      salary: -5,
+      status: "abc",
+      joinedAt: "2026-02-30",
+    });
+    assert.equal(res.status, 400);
+    const fields = res.body.errors.map((e: { path: string[] }) => e.path[0]).sort();
+    assert.deepEqual(fields, [
+      "department", "email", "fullName", "joinedAt", "phone", "position", "salary", "status",
+    ]);
+  });
+
+  it("lương phải là số nguyên", async () => {
+    const res = await post({ ...valid, email: "so.le@congty.vn", salary: 1000.5 });
+    assert.equal(res.status, 400);
+  });
+
+  it("hai request tạo cùng lúc vẫn ra hai mã khác nhau", async () => {
+    const [a, b] = await Promise.all([
+      post({ ...valid, email: "song.song.1@congty.vn" }),
+      post({ ...valid, email: "song.song.2@congty.vn" }),
+    ]);
+    assert.equal(a.status, 201);
+    assert.equal(b.status, 201);
+    assert.notEqual(a.body.code, b.body.code);
+  });
+});
+
+describe("GET /api/employees/:id", () => {
+  it("trả đầy đủ thông tin một nhân viên", async () => {
+    const list = await get("?search=NV003");
+    const id = list.body.data[0].id;
+    const res = await request(app).get(`/api/employees/${id}`).set(auth());
+    assert.equal(res.status, 200);
+    assert.equal(res.body.code, "NV003");
+    assert.ok(res.body.fullName && res.body.email && res.body.joinedAt);
+  });
+
+  it("id không tồn tại trả 404", async () => {
+    const res = await request(app).get("/api/employees/999999").set(auth());
+    assert.equal(res.status, 404);
+  });
+
+  it("id không phải số trả 400, và /stats không bị nhầm thành :id", async () => {
+    const bad = await request(app).get("/api/employees/abc").set(auth());
+    assert.equal(bad.status, 400);
+    const stats = await request(app).get("/api/employees/stats").set(auth());
+    assert.equal(stats.status, 200);
+  });
+});
