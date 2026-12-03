@@ -25,6 +25,7 @@ Database: dùng Neon (chuỗi kết nối trong `.env`) hoặc `docker compose u
 | `npm test` | Test API (PGlite, không cần database thật) |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
 | `npm run db:generate` | Sinh migration mới sau khi sửa `src/db/schema.ts` |
+| `npm run db:seed` | Thêm 30 nhân viên mẫu (bỏ qua nếu bảng đã có dữ liệu) |
 | `npm run db:studio` | Xem dữ liệu bằng giao diện web |
 
 ## API
@@ -36,9 +37,11 @@ Database: dùng Neon (chuỗi kết nối trong `.env`) hoặc `docker compose u
 | GET/POST | `/api/todos` | Tìm và lọc: `?search=&completed=&categoryId=&page=&limit=` (search không phân biệt hoa thường) |
 | GET/PUT/DELETE | `/api/todos/:id` | PUT nhận `title`, `completed`, `categoryId` |
 | GET/POST/DELETE | `/api/categories` | |
+| GET | `/api/employees` | `?search=&department=&status=&sortBy=&sortOrder=&page=&limit=` (sortBy: code, fullName, department, salary, joinedAt, status) |
+| GET | `/api/employees/stats` | Tổng, theo trạng thái, lương trung bình, danh sách phòng ban |
 | GET | `/health` | Health check |
 
-Các route `/api/todos` và `/api/categories` cần header `Authorization: Bearer <accessToken>`.
+Các route `/api/todos`, `/api/categories` và `/api/employees` cần header `Authorization: Bearer <accessToken>`.
 
 ## Deploy (chưa thực hiện)
 

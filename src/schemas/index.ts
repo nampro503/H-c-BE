@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { EMPLOYEE_STATUSES } from "../db/schema";
+import { employeeSortKeys } from "../services/employee.service";
 
 export const idParamSchema = z.object({ id: z.coerce.number().int().positive() });
 
@@ -19,6 +21,16 @@ export const listQuerySchema = z.object({
   completed: z.enum(["true", "false"]).optional(),
   categoryId: z.coerce.number().int().positive().optional(),
   search: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+export const employeeListQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  department: z.string().trim().max(50).optional(),
+  status: z.enum(EMPLOYEE_STATUSES).optional(),
+  sortBy: z.enum(employeeSortKeys).default("code"),
+  sortOrder: z.enum(["asc", "desc"]).default("asc"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });

@@ -10,7 +10,8 @@
     "typecheck": "tsc",
     "db:generate": "drizzle-kit generate",
     "build": "tsc",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "tsx src/db/seed.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,3 +1,7 @@
+import { Button, ConfigProvider, Flex, Segmented, Space, Typography, theme } from "antd";
+import viVN from "antd/locale/vi_VN";
+import { CheckSquareOutlined, LogoutOutlined, TeamOutlined } from "@ant-design/icons";
+import EmployeesPage from "./EmployeesPage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface Todo {
@@ -20,85 +24,17 @@ interface Page {
   total: number;
 }
 
-interface Tokens {
-  accessToken: string;
-  refreshToken: string;
-}
+import {
+  api,
+  publicApi,
+  request,
+  loadTokens,
+  saveTokens,
+  type Auth,
+  type Tokens,
+} from "./api";
 
-interface Auth {
-  tokens: Tokens;
-  setTokens: (t: Tokens | null) => void;
-  logout: () => void;
-}
-
-// Dev: lấy từ .env.development. Khi deploy: đặt biến VITE_API_URL trên Vercel/Netlify
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 const LIMIT = 5;
-
-const loadTokens = (): Tokens | null => {
-  try {
-    return JSON.parse(localStorage.getItem("tokens") ?? "null");
-  } catch {
-    return null;
-  }
-};
-
-const saveTokens = (t: Tokens | null) => {
-  if (t) localStorage.setItem("tokens", JSON.stringify(t));
-  else localStorage.removeItem("tokens");
-};
-
-function request(
-  path: string,
-  init: RequestInit,
-  accessToken?: string,
-): Promise<Response> {
-  return fetch(`${API}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-    },
-  });
-}
-
-// Gọi API công khai (đăng nhập / đăng ký)
-async function publicApi<T>(path: string, body: unknown): Promise<T> {
-  const res = await request(path, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message ?? "Có lỗi xảy ra");
-  return data;
-}
-
-// Gọi API cần đăng nhập: nếu access token hết hạn (401) thì tự refresh rồi gọi lại 1 lần
-async function api<T>(
-  path: string,
-  auth: Auth,
-  init: RequestInit = {},
-): Promise<T> {
-  let res = await request(path, init, auth.tokens.accessToken);
-
-  if (res.status === 401) {
-    const refreshed = await request("/auth/refresh", {
-      method: "POST",
-      body: JSON.stringify({ refreshToken: auth.tokens.refreshToken }),
-    });
-    if (!refreshed.ok) {
-      auth.setTokens(null);
-      throw new Error("Phiên đăng nhập đã hết hạn");
-    }
-    const tokens: Tokens = await refreshed.json();
-    auth.setTokens(tokens);
-    res = await request(path, init, tokens.accessToken);
-  }
-
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message ?? "Có lỗi xảy ra");
-  return data;
-}
 
 function AuthForm({ onTokens }: { onTokens: (t: Tokens) => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -273,8 +209,6 @@ function TodoList({ auth }: { auth: Auth }) {
 
   return (
     <div>
-      <h1>Todo</h1>
-      <button onClick={auth.logout}>Đăng xuất</button>
 
       <div>
         <input
@@ -438,6 +372,18 @@ function TodoList({ auth }: { auth: Auth }) {
   );
 }
 
+// Theo dõi chế độ sáng/tối của hệ điều hành để antd đổi theme theo
+function useDarkMode() {
+  const [dark, setDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return dark;
+}
+
 export default function App() {
   const [tokens, setTokensState] = useState<Tokens | null>(loadTokens);
 
@@ -464,5 +410,42 @@ export default function App() {
     [tokens, setTokens, logout],
   );
 
-  return auth ? <TodoList auth={auth} /> : <AuthForm onTokens={setTokens} />;
+  const [view, setView] = useState<"todos" | "employees">("employees");
+  const dark = useDarkMode();
+
+  return (
+    <ConfigProvider
+      locale={viVN}
+      theme={{
+        algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: { colorPrimary: "#6d4aff", borderRadius: 8 },
+      }}
+    >
+      {auth ? (
+        <div style={{ textAlign: "left", padding: "16px 24px 32px" }}>
+          <Flex justify="space-between" align="center" wrap gap={12} style={{ marginBottom: 20 }}>
+            <Space size={16} wrap>
+              <Typography.Title level={3} style={{ margin: 0 }}>
+                HocBE
+              </Typography.Title>
+              <Segmented
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "employees", label: "Nhân viên", icon: <TeamOutlined /> },
+                  { value: "todos", label: "Công việc", icon: <CheckSquareOutlined /> },
+                ]}
+              />
+            </Space>
+            <Button icon={<LogoutOutlined />} onClick={auth.logout}>
+              Đăng xuất
+            </Button>
+          </Flex>
+          {view === "employees" ? <EmployeesPage auth={auth} /> : <TodoList auth={auth} />}
+        </div>
+      ) : (
+        <AuthForm onTokens={setTokens} />
+      )}
+    </ConfigProvider>
+  );
 }

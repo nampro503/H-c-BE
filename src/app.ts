@@ -8,6 +8,7 @@ import { logger } from "./logger";
 import authRoutes from "./routes/auth.routes";
 import todoRoutes from "./routes/todo.routes";
 import categoryRoutes from "./routes/category.routes";
+import employeeRoutes from "./routes/employee.routes";
 import { errorHandler, notFound } from "./middleware/error";
 
 export const app = express();
@@ -38,6 +39,7 @@ const authLimiter = rateLimit({
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/todos", todoRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/employees", employeeRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

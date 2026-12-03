@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  date,
   integer,
   pgTable,
   serial,
@@ -38,6 +39,23 @@ export const todos = pgTable("todos", {
   }),
   title: text("title").notNull(),
   completed: boolean("completed").notNull().default(false),
+});
+
+export const EMPLOYEE_STATUSES = ["active", "on_leave", "resigned"] as const;
+export type EmployeeStatus = (typeof EMPLOYEE_STATUSES)[number];
+
+// Dữ liệu dùng chung cho cả công ty (không thuộc về từng user)
+export const employees = pgTable("employees", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(), // mã nhân viên, ví dụ NV001
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull().unique(),
+  phone: text("phone").notNull(),
+  department: text("department").notNull(),
+  position: text("position").notNull(),
+  salary: integer("salary").notNull(), // VNĐ / tháng
+  status: text("status", { enum: EMPLOYEE_STATUSES }).notNull().default("active"),
+  joinedAt: date("joined_at", { mode: "string" }).notNull(), // YYYY-MM-DD
 });
 
 export const refreshTokens = pgTable("refresh_tokens", {
