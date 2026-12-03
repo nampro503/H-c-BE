@@ -1,4 +1,4 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, ilike } from "drizzle-orm";
 import { db } from "../db";
 import { categories, todos } from "../db/schema";
 import { HttpError } from "../errors";
@@ -12,17 +12,27 @@ const columns = {
   categoryName: categories.name, // null nếu todo không có danh mục
 };
 
+// Người dùng gõ % hoặc _ thì coi là ký tự thường, không phải ký tự đại diện của LIKE
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
+
 // LEFT JOIN: todo không có danh mục vẫn xuất hiện
 const base = () => db.select(columns).from(todos).leftJoin(categories, eq(todos.categoryId, categories.id));
 
 export async function list(
   userId: number,
-  opts: { completed?: "true" | "false"; categoryId?: number; page: number; limit: number },
+  opts: {
+    completed?: "true" | "false";
+    categoryId?: number;
+    search?: string;
+    page: number;
+    limit: number;
+  },
 ) {
   const where = and(
     eq(todos.userId, userId),
     opts.completed ? eq(todos.completed, opts.completed === "true") : undefined,
     opts.categoryId ? eq(todos.categoryId, opts.categoryId) : undefined,
+    opts.search ? ilike(todos.title, `%${escapeLike(opts.search)}%`) : undefined,
   );
 
   const [{ total }] = await db.select({ total: count() }).from(todos).where(where);

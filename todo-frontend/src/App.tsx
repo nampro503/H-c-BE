@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface Todo {
   id: number;
@@ -150,6 +150,11 @@ function TodoList({ auth }: { auth: Auth }) {
     total: 0,
   });
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(5);
+  const [searchInput, setSearchInput] = useState(""); // nội dung đang gõ
+  const [search, setSearch] = useState(""); // giá trị đã debounce, dùng để gọi API
+  const [loading, setLoading] = useState(false);
+  const latestRequest = useRef(0);
   const [filter, setFilter] = useState<"" | "true" | "false">("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -161,27 +166,48 @@ function TodoList({ auth }: { auth: Auth }) {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
+    // Chỉ nhận kết quả của request mới nhất, tránh kết quả cũ (về chậm) ghi đè kết quả mới
+    const requestId = ++latestRequest.current;
+    setLoading(true);
     try {
       const q = new URLSearchParams({
         page: String(page),
-        limit: String(LIMIT),
+        limit: String(limit),
       });
       if (filter) q.set("completed", filter);
       if (categoryFilter) q.set("categoryId", categoryFilter);
+      if (search) q.set("search", search);
       const [todosPage, cats] = await Promise.all([
         api<Page>(`/todos?${q}`, auth),
         api<Category[]>("/categories", auth),
       ]);
+      if (requestId !== latestRequest.current) return;
+
+      // Xóa hết todo của trang cuối thì lùi về trang cuối còn dữ liệu
+      const lastPage = Math.max(1, Math.ceil(todosPage.total / limit));
+      if (todosPage.data.length === 0 && page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
       setList(todosPage);
       setCategories(cats);
+      setError("");
     } catch (err) {
-      setError((err as Error).message);
+      if (requestId === latestRequest.current) setError((err as Error).message);
+    } finally {
+      if (requestId === latestRequest.current) setLoading(false);
     }
-  }, [page, filter, categoryFilter, auth]);
+  }, [page, limit, filter, categoryFilter, search, auth]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // Debounce: chờ người dùng ngừng gõ 300ms mới gọi API
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(searchInput.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   async function run(fn: () => Promise<unknown>) {
     setError("");
@@ -241,7 +267,9 @@ function TodoList({ auth }: { auth: Auth }) {
   const remove = (id: number) =>
     run(() => api(`/todos/${id}`, auth, { method: "DELETE" }));
 
-  const totalPages = Math.max(1, Math.ceil(list.total / LIMIT));
+  const totalPages = Math.max(1, Math.ceil(list.total / limit));
+  const from = list.total === 0 ? 0 : (page - 1) * limit + 1;
+  const to = Math.min(page * limit, list.total);
 
   return (
     <div>
@@ -310,9 +338,27 @@ function TodoList({ auth }: { auth: Auth }) {
         <option value="true">Đã xong</option>
       </select>
 
+      <input
+        type="search"
+        value={searchInput}
+        onChange={(e) => {
+          setSearchInput(e.target.value);
+          setPage(1);
+        }}
+        placeholder="Tìm theo tiêu đề..."
+      />
+
       {error && <p style={{ color: "red" }}>{error}</p>}
 
-      <ul>
+      {!loading && list.data.length === 0 && (
+        <p>
+          {search || filter || categoryFilter
+            ? "Không có công việc nào khớp bộ lọc."
+            : "Chưa có công việc nào."}
+        </p>
+      )}
+
+      <ul style={{ opacity: loading ? 0.6 : 1 }}>
         {list.data.map((t) => (
           <li key={t.id}>
             {editingId === t.id ? (
@@ -352,16 +398,41 @@ function TodoList({ auth }: { auth: Auth }) {
       </ul>
 
       <div>
+        <button disabled={page <= 1} onClick={() => setPage(1)}>
+          «
+        </button>
         <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
           Trước
         </button>
         <span>
           {" "}
-          {page} / {totalPages}{" "}
+          Trang {page} / {totalPages}{" "}
         </span>
         <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
           Sau
         </button>
+        <button disabled={page >= totalPages} onClick={() => setPage(totalPages)}>
+          »
+        </button>
+
+        <select
+          value={limit}
+          onChange={(e) => {
+            setLimit(Number(e.target.value));
+            setPage(1);
+          }}
+        >
+          {[5, 10, 20, 50].map((n) => (
+            <option key={n} value={n}>
+              {n} / trang
+            </option>
+          ))}
+        </select>
+
+        <span>
+          {" "}
+          Hiển thị {from}–{to} / {list.total}
+        </span>
       </div>
     </div>
   );

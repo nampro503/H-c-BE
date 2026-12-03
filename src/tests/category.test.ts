@@ -85,3 +85,53 @@ describe("categories", () => {
     assert.equal(res.body.completed, false); // không bị đảo trạng thái
   });
 });
+
+describe("tìm kiếm và phân trang", () => {
+  let t: string;
+  before(async () => {
+    t = await register("search");
+    for (const title of ["Học Express", "học react", "Mua sữa 100%", "Đi chợ_sáng", "Đi chợ"]) {
+      await request(app).post("/api/todos").set(auth(t)).send({ title });
+    }
+  });
+
+  it("tìm không phân biệt hoa thường", async () => {
+    const res = await request(app).get("/api/todos?search=HỌC").set(auth(t));
+    assert.equal(res.body.total, 2);
+  });
+
+  it("% và _ được coi là ký tự thường", async () => {
+    const pct = await request(app).get("/api/todos?search=%25").set(auth(t));
+    assert.equal(pct.body.total, 1);
+    assert.equal(pct.body.data[0].title, "Mua sữa 100%");
+
+    const us = await request(app).get("/api/todos?search=_").set(auth(t));
+    assert.equal(us.body.total, 1);
+    assert.equal(us.body.data[0].title, "Đi chợ_sáng");
+  });
+
+  it("total phản ánh kết quả tìm kiếm, không phải toàn bộ danh sách", async () => {
+    const res = await request(app).get("/api/todos?search=chợ&limit=1&page=2").set(auth(t));
+    assert.equal(res.body.total, 2);
+    assert.equal(res.body.data.length, 1);
+    assert.equal(res.body.page, 2);
+  });
+
+  it("trang vượt quá tổng trả danh sách rỗng", async () => {
+    const res = await request(app).get("/api/todos?page=99").set(auth(t));
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.data, []);
+    assert.equal(res.body.total, 5);
+  });
+
+  it("limit quá lớn bị từ chối", async () => {
+    const res = await request(app).get("/api/todos?limit=1000").set(auth(t));
+    assert.equal(res.status, 400);
+  });
+
+  it("tìm kiếm chỉ trong todo của chính mình", async () => {
+    const other = await register("search-other");
+    const res = await request(app).get("/api/todos?search=học").set(auth(other));
+    assert.equal(res.body.total, 0);
+  });
+});

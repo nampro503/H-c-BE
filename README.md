@@ -33,7 +33,7 @@ Database: dùng Neon (chuỗi kết nối trong `.env`) hoặc `docker compose u
 |---|---|---|
 | POST | `/api/auth/register`, `/login` | Trả `accessToken` (15 phút) và `refreshToken` (7 ngày) |
 | POST | `/api/auth/refresh`, `/logout` | Refresh xoay vòng, mỗi token dùng 1 lần |
-| GET/POST | `/api/todos` | Lọc: `?completed=&categoryId=&page=&limit=` |
+| GET/POST | `/api/todos` | Lọc: `?search=Lọc: `?completed=&categoryId=&page=&limit=`completed=&categoryId=&page=&limit=` (search không phân biệt hoa thường) |
 | GET/PUT/DELETE | `/api/todos/:id` | PUT nhận `title`, `completed`, `categoryId` |
 | GET/POST/DELETE | `/api/categories` | |
 | GET | `/health` | Health check |

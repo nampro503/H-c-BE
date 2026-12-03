@@ -18,6 +18,7 @@ export const updateTodoSchema = z.object({
 export const listQuerySchema = z.object({
   completed: z.enum(["true", "false"]).optional(),
   categoryId: z.coerce.number().int().positive().optional(),
+  search: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
